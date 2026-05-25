@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>Dark Boost | Intro & Login</title>
+<!-- Font Awesome 6 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #0a0c10;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Poppins', sans-serif;
+    color: #ededed;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* GLASS WHITE THEME */
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.04);
+    --glass-border: rgba(255, 255, 255, 0.12);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 30%, rgba(30, 35, 48, 0.7), #0a0c10);
+    z-index: -2;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* INTRO FULL LAYAR - OPTIMASI UNTUK HD & LANCAR */
+  .intro-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000000;
+    z-index: 3000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .intro-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Video full layar - optimized for smooth playback & HD */
+  .intro-video-full {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* Optimasi playback */
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* TOMBOL SKIP di KANAN ATAS */
+  .skip-intro {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(12px);
+    padding: 10px 20px;
+    border-radius: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.4);
+    cursor: pointer;
+    z-index: 3001;
+    transition: 0.2s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .skip-intro:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(0.96);
+  }
+
+  /* HALAMAN LOGIN */
+  .login-page {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s ease;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .login-container {
+    width: 100%;
+    max-width: 480px;
+    animation: fadeSlideUp 0.6s ease-out;
+  }
+
+  @keyframes fadeSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .login-card {
+    background: rgba(15, 17, 22, 0.85);
+    backdrop-filter: blur(20px);
+    border-radius: 48px;
+    border: 1px solid var(--glass-border);
+    padding: 0px 28px 40px 28px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    overflow: hidden;
+  }
+
+  /* BANNER VIDEO 16:9 - MUTE (TIDAK BERSURARA) */
+  .banner-video-wrapper {
+    width: calc(100% + 56px);
+    margin-left: -28px;
+    margin-top: 0px;
+    margin-bottom: 20px;
+    position: relative;
+    background: #000;
+  }
+  .banner-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .login-header {
+    text-align: center;
+    margin-bottom: 28px;
+    margin-top: 6px;
+  }
+
+  .holow {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #fff, #b0b0b0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 12px rgba(255,255,255,0.2);
+  }
+
+  .login-sub {
+    font-size: 13px;
+    color: #aaa;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group {
+    margin-bottom: 24px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #bcbcbc;
+    margin-bottom: 10px;
+    margin-left: 8px;
+  }
+
+  .input-field {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 60px;
+    padding: 16px 20px;
+    font-size: 16px;
+    color: white;
+    outline: none;
+    transition: all 0.25s ease;
+    font-family: inherit;
+  }
+
+  .input-field:focus {
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+  }
+
+  .login-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 60px;
+    padding: 15px;
+    width: 100%;
+    color: white;
+    font-weight: bold;
+    font-size: 17px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    backdrop-filter: blur(4px);
+  }
+
+  .login-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: scale(0.98);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  .error-message {
+    background: rgba(255, 70, 70, 0.15);
+    border-left: 3px solid #ff5e5e;
+    border-radius: 20px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-top: 20px;
+    color: #ffb4b4;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    backdrop-filter: blur(4px);
+  }
+
+  .login-footer {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 12px;
+    color: #7e7e8c;
+  }
+
+  .loading-inline {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top: 2px solid white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 8px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 500px) {
+    .login-card {
+      padding: 0px 20px 32px 20px;
+    }
+    .banner-video-wrapper {
+      width: calc(100% + 40px);
+      margin-left: -20px;
+    }
+    .holow {
+      font-size: 28px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO FULL LAYAR (BERSURARA / TIDAK MUTE) - OPTIMASI HD & LANCAR -->
+<div id="introOverlay" class="intro-overlay">
+  <video id="introVideo" class="intro-video-full" autoplay playsinline preload="auto">
+    <!-- Video intro HD dengan kualitas tinggi dan bitrate stabil -->
+    <source src="https://files.catbox.moe/yk8fab.mp4" type="video/mp4">
+    <!-- Fallback video alternatif dengan kualitas baik -->
+    <source src="https://cdn.pixabay.com/video/2023/01/24/148693-795503737_large.mp4" type="video/mp4">
+  </video>
+  <div class="skip-intro" id="skipIntroBtn">
+    <i class="fas fa-times-circle"></i> SKIP
+  </div>
+</div>
+
+<!-- HALAMAN LOGIN dengan BANNER 16:9 (MUTE / TIDAK BERSURARA) -->
+<div id="loginPage" class="login-page">
+  <div class="login-container">
+    <div class="login-card">
+      <!-- BANNER VIDEO 16:9 - MUTE (ditambahkan atribut muted) -->
+      <div class="banner-video-wrapper">
+        <video id="bannerVideo" class="banner-video" autoplay loop muted playsinline preload="auto">
+          <source src="https://files.catbox.moe/kfoji0.mp4" type="video/mp4">
+          <source src="https://cdn.pixabay.com/video/2022/11/25/141778-777019363_large.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="login-header">
+        <div class="holow">Dark Boost</div>
+        <div class="login-sub"></div>
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-user-astronaut"></i> USERNAME</label>
+        <input type="text" id="username" class="input-field" placeholder="" autocomplete="off" value="">
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-lock"></i> PASSWORD</label>
+        <input type="password" id="password" class="input-field" placeholder="••••••" value="">
+      </div>
+
+      <button id="loginBtn" class="login-btn">
+        <i class="fas fa-arrow-right-to-bracket"></i> LOGIN
+      </button>
+
+      <div id="errorMsg" class="error-message">
+        <i class="fas fa-circle-exclamation"></i>
+        <span>Username atau password salah.</span>
+      </div>
+
+      <div class="login-footer">
+        <span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======================= KONFIGURASI =======================
+  // CREDENTIALS YOXD / YOXD (tidak diubah)
+  const VALID_USERNAME = "YOXD";
+  const VALID_PASSWORD = "YOXD";
+  
+  // GANTI URL TUJUAN SETELAH INTRO SELESAI (WEB ANDA)
+  const REDIRECT_URL = "https://dio681943-bot.github.io/banwa/banwa2";   // <-- GANTI DENGAN URL WEB ANDA
+  
+  // ============================================================
+
+  // Elemen
+  const introOverlay = document.getElementById('introOverlay');
+  const introVideoElem = document.getElementById('introVideo');
+  const skipIntroBtn = document.getElementById('skipIntroBtn');
+  const loginPage = document.getElementById('loginPage');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const loginBtn = document.getElementById('loginBtn');
+  const errorMsgDiv = document.getElementById('errorMsg');
+  const bannerVideo = document.getElementById('bannerVideo');
+
+  // Variabel kontrol
+  let isRedirecting = false;
+  let introRedirectTriggered = false; // mencegah redirect ganda
+
+  // Banner video sudah muted (tidak diubah)
+  
+  // === OPTIMASI VIDEO INTRO AGAR TIDAK PATAH-PATAH ===
+  // Preload video saat halaman dimuat (tanpa memutar)
+  if (introVideoElem) {
+    // Set preload metadata + buffer awal agar lebih lancar
+    introVideoElem.preload = "auto";
+    // Memuat video diam-diam di background tanpa mengganggu performa
+    introVideoElem.load();
+    
+    // Optimasi: atur priority tinggi untuk rendering video
+    introVideoElem.style.willChange = "transform";
+  }
+  
+  // --- FUNGSI INTRO FULL LAYAR BERSURARA DAN REDIRECT ---
+  function showIntroAndRedirect() {
+    if (isRedirecting) return;
+    isRedirecting = true;
+
+    // Sembunyikan halaman login dengan fade out
+    loginPage.style.transition = "opacity 0.3s ease";
+    loginPage.style.opacity = "0";
+    setTimeout(() => {
+      loginPage.style.visibility = "hidden";
+    }, 300);
+
+    // Tampilkan intro overlay (full layar) dengan video bersuara
+    introOverlay.classList.add('active');
+    
+    // Pastikan video intro TIDAK MUTE (bersuara) dan bermain lancar
+    if (introVideoElem) {
+      introVideoElem.muted = false;   // DIPASTIKAN TIDAK MUTE
+      introVideoElem.currentTime = 0;
+      
+      // Reset event ended untuk memastikan redirect hanya sekali
+      introVideoElem.removeEventListener('ended', onVideoEnd);
+      introVideoElem.addEventListener('ended', onVideoEnd);
+      
+      // Play dengan promise handling untuk menghindari error
+      const playPromise = introVideoElem.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(err => {
+          console.warn("Intro video autoplay with sound might be blocked:", err);
+          // Fallback: jika autoplay diblokir, tetap bisa redirect setelah 1 detik
+          setTimeout(() => {
+            if (isRedirecting && !introRedirectTriggered) {
+              redirectToWeb();
+            }
+          }, 1000);
+        });
+      }
+    }
+    
+    // Fungsi redirect ke web tujuan (dengan sekali panggil)
+    const redirectToWeb = () => {
+      if (!isRedirecting || introRedirectTriggered) return;
+      introRedirectTriggered = true;
+      isRedirecting = false;
+      window.location.href = REDIRECT_URL;
+    };
+
+    // Event handler untuk video ended
+    const onVideoEnd = () => {
+      redirectToWeb();
+    };
+    
+    if (introVideoElem) {
+      // Fallback timeout 8 detik (cukup untuk video pendek, mencegah macet)
+      setTimeout(() => {
+        if (isRedirecting && !introRedirectTriggered && introVideoElem && !introVideoElem.ended) {
+          console.log("Intro video timeout, redirecting...");
+          redirectToWeb();
+        }
+      }, 8000);
+    } else {
+      // jika tidak ada video, langsung redirect setelah 1 detik
+      setTimeout(redirectToWeb, 1000);
+    }
+  }
+
+  // SKIP intro (tombol kanan atas) - langsung redirect tanpa menunggu video selesai
+  if (skipIntroBtn) {
+    skipIntroBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isRedirecting || introRedirectTriggered) return;
+      // Hentikan video dan redirect segera
+      if (introVideoElem) {
+        introVideoElem.pause();
+      }
+      introRedirectTriggered = true;
+      isRedirecting = false;
+      window.location.href = REDIRECT_URL;
+    });
+  }
+
+  // --- LOGIN LOGIC (username & password YOXD) ---
+  function showError(message) {
+    errorMsgDiv.querySelector('span').innerText = message || "Username atau password salah.";
+    errorMsgDiv.style.display = 'flex';
+    setTimeout(() => {
+      if (errorMsgDiv.style.display === 'flex') {
+        errorMsgDiv.style.display = 'none';
+      }
+    }, 3000);
+  }
+
+  function clearErrorOnTyping() {
+    if (errorMsgDiv.style.display === 'flex') {
+      errorMsgDiv.style.display = 'none';
+    }
+  }
+  if (usernameInput) usernameInput.addEventListener('input', clearErrorOnTyping);
+  if (passwordInput) passwordInput.addEventListener('input', clearErrorOnTyping);
+
+  function performLogin() {
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (username === "" || password === "") {
+      showError("Harap isi username dan password!");
+      return;
+    }
+
+    // Pencocokan dengan kredensial YOXD / YOXD (case sensitive)
+    if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+      // LANGSUNG TAMPILKAN INTRO (tanpa toast / pesan sukses)
+      showIntroAndRedirect();
+    } else {
+      showError("Username atau password salah! Akses ditolak.");
+      const card = document.querySelector('.login-card');
+      if (card) {
+        card.style.transform = 'translateX(4px)';
+        setTimeout(() => { card.style.transform = ''; }, 100);
+        setTimeout(() => { card.style.transform = 'translateX(-4px)'; }, 150);
+        setTimeout(() => { card.style.transform = ''; }, 250);
+      }
+      if (usernameInput) usernameInput.focus();
+    }
+  }
+
+  if (loginBtn) {
+    loginBtn.addEventListener('click', performLogin);
+  }
+
+  const handleEnter = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      performLogin();
+    }
+  };
+  if (usernameInput) usernameInput.addEventListener('keypress', handleEnter);
+  if (passwordInput) passwordInput.addEventListener('keypress', handleEnter);
+
+  // === PRELOAD BANNER VIDEO AGAR TIDAK LAG ===
+  if (bannerVideo) {
+    bannerVideo.preload = "auto";
+    bannerVideo.load();
+  }
+  
+  // === OPTIMASI TAMBAHAN UNTUK VIDEO INTRO AGAR HD DAN LANCAR ===
+  // Mendeteksi koneksi jaringan untuk menyesuaikan buffer (opsional)
+  if ('connection' in navigator && navigator.connection) {
+    const conn = navigator.connection;
+    if (conn.saveData) {
+      // Jika mode hemat data, tetap pakai video tapi tidak ada perubahan signifikan
+      console.log("Save data mode detected, but video will still play");
+    }
+  }
+  
+  // Memastikan video intro memiliki decoding attribute async untuk performa lebih baik
+  if (introVideoElem) {
+    introVideoElem.setAttribute('decoding', 'async');
+  }
+
+  console.log("Dark Boost | Login dengan user YOXD / YOXD -> banner video MUTE, intro video FULL LAYAR HD & LANCAR (tidak patah-patah)");
+</script>
+</body>
+</html>
